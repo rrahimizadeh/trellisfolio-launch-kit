@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests
+        run: python -m unittest -v
+      - name: Install into a fresh virtual environment
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install .
+      - name: CLI smoke tests (exits 0, 1 and 2)
+        run: |
+          expect() {
+            local want=$1 got=0
+            shift
+            "$@" || got=$?
+            echo "exit $got (expected $want): $*"
+            test "$got" -eq "$want"
+          }
+          smoke() {
+            expect 0 "$@" examples/ready.json --as-of 2026-01-15
+            expect 1 "$@" example.json --as-of 2026-01-15 --json
+            expect 1 "$@" examples/current.json --baseline examples/previous.json --as-of 2026-01-15 --format markdown
+            expect 2 "$@" does-not-exist.json
+          }
+          smoke python readiness.py
+          cp example.json "$RUNNER_TEMP/"
+          cp -r examples "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          smoke venv/bin/trellisfolio-readiness
