@@ -1,0 +1,27 @@
+{
+  "Atlas": {
+    "paid": false,
+    "login": "2026-01-10",
+    "support": "2026-01-10",
+    "monitoring": "2026-01-10",
+    "rollback": "2025-11-01",
+    "backup_restore": "2026-01-10"
+  },
+  "Beacon": {
+    "paid": true,
+    "login": "2026-01-10",
+    "support": "2026-01-10",
+    "monitoring": "2026-01-10",
+    "rollback": "2026-01-10",
+    "backup_restore": "2026-01-10",
+    "sandbox_checkout": "2026-01-10",
+    "sandbox_refund": "2025-12-01"
+  },
+  "Dune": {
+    "paid": false,
+    "login": "2026-01-10",
+    "support": "2026-01-10",
+    "rollback": "2026-01-10",
+    "backup_restore": "2026-01-10"
+  }
+}

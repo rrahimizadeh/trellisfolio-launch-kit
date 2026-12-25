@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trellisfolio-launch-kit"
+version = "0.1.0"
+description = "Check release evidence across products, offline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+trellisfolio-readiness = "readiness:main"
+
+[tool.setuptools]
+py-modules = ["readiness"]
