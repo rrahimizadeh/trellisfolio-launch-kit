@@ -18,7 +18,7 @@ The deliberately incomplete sample exits 1. Copy it to a private file. For each 
 
 The report lists missing, invalid, future and expired dates. Checks remain current for 30 days inclusive. Exit 0 means all recorded dates pass. This tool relies on your records and performs no live tests or billing actions.
 
-Contributions welcome. Include a failing test and synthetic data for new rules.
+Contributions welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 License — Apache-2.0
 
 ## Reproduce a release decision

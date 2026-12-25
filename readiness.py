@@ -1,6 +1,7 @@
 """Check release evidence across products. No network access."""
 import argparse
 import json
+import re
 import sys
 from datetime import date
 
@@ -12,6 +13,13 @@ def required_checks(product):
     return CHECKS + (PAID_CHECKS if product['paid'] else ())
 
 
+def calendar_date(value):
+    """Parse YYYY-MM-DD only. Python 3.11+ also accepts week dates and 20260115."""
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+        raise ValueError('Expected YYYY-MM-DD')
+    return date.fromisoformat(value)
+
+
 def blockers(products, today, max_age=30):
     if not isinstance(products, dict) or not products:
         raise ValueError("Expected a nonempty product map")
@@ -21,9 +29,7 @@ def blockers(products, today, max_age=30):
         for check in required_checks(product):
             value = product.get(check)
             try:
-                if not isinstance(value, str) or len(value) != 10:
-                    raise ValueError
-                age = (today - date.fromisoformat(value)).days
+                age = (today - calendar_date(value)).days
             except (TypeError, ValueError):
                 yield name, check, 'missing or invalid'
                 continue
@@ -150,7 +156,7 @@ def main(argv=None):
     output.add_argument('--format', choices=('text', 'json', 'markdown'), default='text')
     output.add_argument('--json', action='store_const', const='json', dest='format',
                         help='emit a JSON report (same as --format json)')
-    parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
+    parser.add_argument('--as-of', type=calendar_date, default=date.today())
     parser.add_argument('--max-age', type=int, default=30, help='days, inclusive')
     parser.add_argument('--product', help='check one named product')
     parser.add_argument('--baseline', metavar='PORTFOLIO',
